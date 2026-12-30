@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Poker a due mazzi</title>
+<meta name="claude:search" content="Texas Hold'em cartone animato con due mazzi (104 carte) contro tre animaletti, con fiches finte. Esiste anche la cinquina.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#bfe8ff;--ink:#23204a;--tav:#2fae72;--oro:#ffd23f;--rosso:#e8434f;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1d1b3a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d1b3a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive;text-align:center;padding:12px}
+main{max-width:480px;margin:auto;background:var(--tav);border:5px solid var(--ink);border-radius:40px;padding:14px 8px;box-shadow:0 8px 0 var(--ink)}
+h1{font-size:1.4rem;margin:0 0 8px}
+.chi{font-weight:bold;margin:6px}
+.fila{display:flex;justify-content:center;gap:5px;min-height:80px}
+.c{width:54px;height:78px;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:10px;box-shadow:0 4px 0 var(--ink);font-size:1.3rem;font-weight:bold;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+.c.r{color:var(--rosso)}
+.c.dorso{background:repeating-linear-gradient(45deg,var(--rosso) 0 8px,var(--oro) 8px 16px)}
+.nota,#msg{background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:8px;margin:10px 4px}
+#piatto{color:var(--ink);font-size:1.2rem;font-weight:bold}
+button{font:inherit;font-weight:bold;font-size:1rem;color:#23204a;background:var(--oro);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;margin:4px;box-shadow:0 4px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+.nota{max-width:480px;margin:18px auto;font-size:.9rem}
+#avv{display:flex;justify-content:center;gap:4px}
+.g{flex:1;border:3px solid transparent;border-radius:18px;padding:4px 0;font-size:.85rem;font-weight:bold}
+.g.turno{border-color:var(--oro);background:#ffffff40}
+.g.fuori{opacity:.45}
+.g svg{width:62px;height:62px;display:block;margin:auto}
+.g .fila{min-height:52px;gap:2px}
+#avv .c{width:32px;height:46px;font-size:.85rem;border-width:2px;border-radius:6px}
+
+body{background:linear-gradient(160deg,#3b2a7a,#c2507a,#ffb45c);background-size:300% 300%;animation:cielo 18s ease infinite alternate;min-height:100vh}
+@keyframes cielo{to{background-position:100% 100%}}
+.seme{position:fixed;bottom:-60px;z-index:-1;font-size:42px;color:#ffffff55;animation:sali 16s linear infinite}
+@keyframes sali{to{transform:translateY(-120vh) rotate(360deg)}}
+main{background:radial-gradient(ellipse at 50% 45%,#3fc486,#146a48 75%);border:12px solid #8a4b25;border-radius:90px/70px;box-shadow:0 0 0 4px var(--ink),inset 0 0 0 4px var(--oro),0 14px 30px #0007}
+h1,.g,#piatto{color:#fff;text-shadow:0 2px 0 var(--ink)}
+.g svg{width:76px;height:76px;filter:drop-shadow(0 4px 2px #0006)}
+.g.turno svg{animation:salta .7s ease infinite alternate}
+@keyframes salta{to{transform:translateY(-6px) scale(1.06)}}
+.fumetto{background:#fff;color:#23204a;text-shadow:none;border-radius:12px;min-height:1.5em;margin:0 6px;font-size:.8rem}
+.fumetto:empty{visibility:hidden}
+.coriandolo{position:fixed;top:-20px;width:10px;height:16px;z-index:9;pointer-events:none;animation:cadi 2.6s ease-in forwards}
+@keyframes cadi{to{transform:translateY(110vh) rotate(720deg)}}
+.scossa{animation:scossa .5s}
+@keyframes scossa{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.seme,.coriandolo{display:none}}
+.trema svg{animation:trema .12s linear infinite!important}
+.ride svg{animation:ride .3s ease infinite alternate!important}
+@keyframes trema{25%{transform:translateX(-4px) rotate(-5deg)}75%{transform:translateX(4px) rotate(5deg)}}
+@keyframes ride{to{transform:translateY(-8px) rotate(9deg) scale(1.08)}}
+#allin{background:#ff5a4f;color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Poker a due mazzi 🃏🃏</h1>
+<div id="avv"></div>
+<p id="piatto"></p>
+<div class="fila" id="tavolo"></div>
+<div id="msg" aria-live="polite"></div>
+<div class="fila" id="h0"></div>
+<div id="io"></div>
+<div id="info" style="background:#fff;color:#23204a;border:3px solid var(--ink);border-radius:16px;padding:8px;margin:4px;font-weight:bold" hidden></div>
+<button id="fold">Lascia</button><button id="call">Passa</button><button id="raise">Rilancia 40</button><br>
+<button id="allin">All in 💥</button><br><button id="jol">🃏 Jolly: sì</button><button id="nuova">Nuova mano</button><br>
+<button id="mus">🎵 Musica: sì</button><button id="suo">🔊 Suoni: sì</button>
+</main>
+<details class="nota" open><summary>🏆 Trofei e missioni</summary><div id="trofei"></div></details>
+<div class="nota">104 carte: possono uscire carte identiche. Dalla più forte: <b>cinquina</b>, scala colore, poker, full, colore, scala, tris, doppia coppia, coppia, carta alta. Fiches finte. Il jolly 🃏 vale qualsiasi carta. I bui raddoppiano ogni 5 mani.</div>
+<script>
+const $=id=>document.getElementById(id);
+const NOMI=['carta alta','coppia','doppia coppia','tris','scala','colore','full','poker','scala colore','cinquina'];
+let mazzo,mani,tav=[],stack=[1000,1000,1000,1000],bet=[0,0,0,0],tot=[0,0,0,0],out=[],mosso=[],turno=-1,dealer=-1,rilanci=0,fine=true,scoperte=false;
+const G=['Tu','Cane','Orso','Rana'],N=[0,1,2,3];
+function faccia(i){
+  const [chiaro,scuro]=[['#ffb26b','#d9601f'],['#e8c394','#a8703a'],['#b98255','#6e4020'],['#a5ee6b','#3f9f34']][i];
+  const f=`url(#g${i})`,k='stroke="#2a1a14" stroke-width="2"';
+  const e=(x,y,rx,ry,c,extra='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${extra}/>`;
+  const occhio=(x,y)=>e(x,y,7,8,'#fff',k)+e(x+1,y+1,4,5,'#2a1a14')+e(x+2.5,y-1,1.6,1.8,'#fff');
+  const dietro=[`<path d="M14 46L10 8 42 24M86 46L90 8 58 24" fill="${f}" ${k}/>`,'',e(22,22,14,14,f,k)+e(78,22,14,14,f,k)+e(22,22,7,7,'#e8a98a')+e(78,22,7,7,'#e8a98a'),e(30,28,15,15,f,k)+e(70,28,15,15,f,k)][i];
+  const testa=e(50,56,i===3?43:36,i===3?33:36,f,k);
+  const muso=[`<path d="M15 56Q35 58 50 80Q65 58 85 56Q80 92 50 93Q20 92 15 56" fill="#fff6e8"/>`,e(50,72,21,18,'#fff1da'),e(50,71,19,16,'#e9c39a'),e(50,70,30,15,'#d6f7b0')][i];
+  const naso=i===3?e(44,58,2,2,'#2a1a14')+e(56,58,2,2,'#2a1a14'):e(50,66,8,6,'#2a1a14')+e(47,64,2.5,1.5,'#fff');
+  const bocca=i===3?'M24 68Q50 88 76 68':'M38 76Q44 84 50 74Q56 84 62 76';
+  const sopra=i===1?e(17,48,10,24,'#8a5428',k+' transform="rotate(18 17 48)"')+e(83,48,10,24,'#8a5428',k+' transform="rotate(-18 83 48)"')+`<path d="M46 80Q50 94 56 80" fill="#ff6f86" ${k}/>`:'';
+  const y=i===3?28:48,x=i===3?30:36;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${i}" cx=".35" cy=".3" r=".8"><stop stop-color="${chiaro}"/><stop offset="1" stop-color="${scuro}"/></radialGradient></defs>${dietro}${testa}${muso}${occhio(x,y)}${occhio(100-x,y)}${naso}<path d="${bocca}" fill="none" ${k} stroke-linecap="round"/>${sopra}${e(23,66,6,4,'#ff6f8666')}${e(77,66,6,4,'#ff6f8666')}</svg>`;
+}
+let parla=['','','',''];
+const VERSI=[{},{raise:'Bau! Rilancio!',call:'Ci sto!',fold:'Caìn...',win:'Bau bau, mio!'},{raise:'Grrr, di più!',call:'Mmm, vedo.',fold:'Vado a dormire.',win:'Miele per me!'},{raise:'Cra! Salto su!',call:'Cra, ok.',fold:'Mi tuffo via.',win:'Cra cra cra!'}];
+function festa(){
+  for(let n=0;n<80;n++){
+    const d=document.createElement('div');d.className='coriandolo';
+    d.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()*.8}s`;
+    document.body.append(d);setTimeout(()=>d.remove(),3600);
+  }
+}
+for(let n=0;n<10;n++){const d=document.createElement('span');d.className='seme';d.textContent='♠♥♦♣'[n%4];d.style.left=n*10+3+'%';d.style.animationDelay=-n*3.7+'s';document.body.append(d)}
+let ac,pausa=0,passo=0,musica=true,suoni=true,timer;
+function nota(f,d=.1,v=.12,t=0,tipo='triangle'){
+  if(!ac)return;
+  const o=ac.createOscillator(),g=ac.createGain(),x=ac.currentTime+t;
+  o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(v,x);g.gain.exponentialRampToValueAtTime(.001,x+d);
+  o.connect(g);g.connect(ac.destination);o.start(x);o.stop(x+d);
+}
+const S={carta:()=>nota(320,.07,.15,0,'square'),fiche:()=>{nota(1400,.06);nota(1900,.08,.1,.06)},lascia:()=>nota(160,.25,.15),vinci:()=>{[523,523,523,659,784,659,784,1047].forEach((f,i)=>nota(f,i===7?.8:.16,.16,i*.13,'square'));for(let i=0;i<10;i++)nota(1500+i*130,.08,.06,1+i*.07)},perdi:()=>[311,294,277,247].forEach((f,i)=>nota(f,i===3?1:.35,.11,i*.38,'sawtooth'))};
+const suona=n=>suoni&&S[n]();
+function audio(){
+  const C=window.AudioContext||window.webkitAudioContext;
+  if(!ac&&C)ac=new C();
+  if(ac)ac.resume();
+  if(!timer)timer=setInterval(()=>{
+    if(!musica||document.hidden||(ac&&ac.currentTime<pausa))return;
+    const m=[262,0,330,392,440,392,330,0,294,0,349,440,392,0,294,330][passo%16];
+    if(m)nota(m,.22,.04);
+    if(passo%4===0)nota(passo%16<8?131:147,.35,.06,0,'sine');
+    passo++;
+  },260);
+}
+
+function punti5(c){
+  const j=c.findIndex(x=>!x.v);
+  if(j>=0){
+    let top=[-1];
+    for(const s of '♠♥♦♣')for(let v=2;v<=14;v++){const p=punti5(c.map((x,i)=>i===j?{v,s}:x));if(confronta(p,top)>0)top=p}
+    return top;
+  }
+  const v=c.map(x=>x.v).sort((a,b)=>b-a);
+  const g=[...new Set(v)].map(x=>[v.filter(y=>y===x).length,x]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+  const colore=c.every(x=>x.s===c[0].s);
+  let scala=0;
+  if(g.length===5){if(v[0]-v[4]===4)scala=v[0];else if(v.join()==='14,5,4,3,2')scala=5}
+  const n=g[0][0],m=g[1]?g[1][0]:0;
+  const cat=n===5?9:scala&&colore?8:n===4?7:n===3&&m===2?6:colore?5:scala?4:n===3?3:n===2&&m===2?2:n===2?1:0;
+  return [cat,...(scala?[scala]:cat===5?v:g.map(x=>x[1]))];
+}
+function confronta(a,b){for(let i=0;i<6;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0}
+function migliore(c){
+  if(c.length<=5)return punti5(c);
+  let top=[-1];
+  for(let i=0;i<c.length;i++){const p=migliore(c.filter((_,k)=>k!==i));if(confronta(p,top)>0)top=p}
+  return top;
+}
+function carta(c,coperta){
+  if(coperta)return '<div class="c dorso" aria-label="carta coperta"></div>';
+  if(!c.v)return '<div class="c" aria-label="jolly">🃏</div>';
+  const t={11:'J',12:'Q',13:'K',14:'A'}[c.v]||c.v;
+  return `<div class="c${c.s==='♥'||c.s==='♦'?' r':''}"><span>${t}</span><span>${c.s}</span></div>`;
+}
+let tipo=[0,1,2,3],umore=[],nmano=0,buio=20,jolly=true,allin0=false,cat0=-1;
+let P={vinte:0,t:[]};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem('poker2')))}catch(e){}
+const MISSIONI=['Prima vittoria','Vinci un all in','Vinci con colore o meglio','Vinci con poker o meglio','Fai una cinquina','Vinci 10 mani','Vinci il tavolo'];
+const NUOVI=[[3,1,4,'Gatto','Miao',.05],[8,2,5,'Panda','Gnam',-.1],[15,3,6,'Leone','Roar',.15]];
+let carattere=[0,.1,-.08,0];
+function siedi(){
+  NUOVI.forEach(([n,posto,t,nome,v,c])=>{if(P.vinte>=n){tipo[posto]=t;G[posto]=nome;carattere[posto]=c;VERSI[posto]={raise:v+'! Rilancio!',call:v+', ci sto.',fold:v+'... passo.',win:v+'! Mio!'}}});
+}
+const PREMI=[['dorso','#2f6fe0','Carte col dorso blu'],['tavolo','#d9485a,#70142a','Tavolo rosso'],['testa','🎩','Cilindro'],['tavolo','#4a5ac0,#10143a','Tavolo notte'],['dorso','#f2b705','Dorso d’oro'],['testa','🕶️','Occhiali da sole'],['testa','👑','Corona']];
+function vesti(){
+  const e=P.eq||(P.eq={});
+  document.querySelector('main').style.background=e.tavolo?`radial-gradient(ellipse,${e.tavolo} 75%)`:'';
+  let st=document.getElementById('stile');
+  if(!st){st=document.createElement('style');st.id='stile';document.body.append(st)}
+  st.textContent=e.dorso?`.c.dorso{background:repeating-linear-gradient(45deg,${e.dorso} 0 8px,#fff 8px 12px)}`:'';
+}
+function indossa(i){
+  const [cosa,val]=PREMI[i];if(!P.t[i])return;
+  P.eq[cosa]=P.eq[cosa]===val?'':val;
+  try{localStorage.setItem('poker2',JSON.stringify(P))}catch(e){}
+  bacheca();disegna();
+}
+function bacheca(){
+  vesti();
+  const prossimo=NUOVI.find(x=>P.vinte<x[0]);
+  $('trofei').innerHTML=MISSIONI.map((m,i)=>`<div>${P.t[i]?'🏆':'🔒'} ${m}: ${PREMI[i][2]} ${P.t[i]?`<button onclick="indossa(${i})">${P.eq[PREMI[i][0]]===PREMI[i][1]?'Togli':'Usa'}</button>`:''}</div>`).join('')+`<div>Mani vinte: ${P.vinte}${prossimo?'. A '+prossimo[0]+' arriva '+prossimo[3]:''}</div>`;
+}
+function premi(vinto){
+  if(vinto){
+    P.vinte++;
+    [1,allin0,cat0>=5,cat0>=7,cat0===9,P.vinte>=10,stack.slice(1).every(x=>x<=0)].forEach((ok,i)=>{if(ok)P.t[i]=1});
+  }
+  if(cat0===9)P.t[4]=1;
+  try{localStorage.setItem('poker2',JSON.stringify(P))}catch(e){}
+  bacheca();
+}
+function altra(i){
+  const k='stroke="#2a1a14" stroke-width="2"';
+  const e=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" ${k}/>`;
+  const col=['#b9bfcc','#fff','#f4b942'][i-4];
+  const dietro=[`<path d="M16 46L14 8 44 28M84 46L86 8 56 28" fill="${col}" ${k}/>`,e(22,24,15,15,'#222')+e(78,24,15,15,'#222'),e(50,54,48,45,'#b8621b')+e(24,26,11,11,col)+e(76,26,11,11,col)][i-4];
+  const macchie=i===5?e(34,50,12,15,'#222')+e(66,50,12,15,'#222'):'';
+  const occhi=[36,64].map(x=>e(x,49,6,7,'#fff')+e(x,50,3,4,'#2a1a14')).join('');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${dietro}${e(50,56,36,35,col)}${macchie}${occhi}${e(50,71,18,14,'#fff6e8')}${e(50,66,7,5,'#2a1a14')}<path d="M40 76Q45 83 50 74Q55 83 60 76" fill="none" ${k}/></svg>`;
+}
+function forza(p){
+  const c=mani[p];
+  if(!tav.length)return !c[0].v||!c[1].v||c[0].v===c[1].v?.8:(c[0].v+c[1].v)/40;
+  return [.2,.5,.7,.8,.85,.88,.93,.97,.99,1][migliore([...c,...tav])[0]];
+}
+function reagisci(){
+  [1,2,3].forEach(p=>{
+    if(out[p]||!stack[p])return;
+    let buona=forza(p)>.6;if(Math.random()<.2)buona=!buona;
+    umore[p]=buona?['ride','Ah ah ah!']:['trema','T-t-tremo...'];
+    if(buona)for(let i=0;i<6;i++)nota(500+(i%2)*200,.08,.1,p*.15+i*.1,'square');
+  });
+}
+function disegna(){
+  const posto=i=>`<div class="g ${umore[i]?umore[i][0]:''}${turno===i&&!fine?' turno':''}${out[i]?' fuori':''}">${!i&&P.eq&&P.eq.testa?`<div style="font-size:30px;line-height:1;position:relative;z-index:1;margin-bottom:-10px">${P.eq.testa}</div>`:''}${tipo[i]>3?altra(tipo[i]):faccia(tipo[i])}<div class="fumetto">${umore[i]?umore[i][1]:parla[i]}</div><div>${G[i]}${dealer===i?' (D)':''}: ${stack[i]}</div><div class="fila">${mani&&mani[i]?mani[i].map(c=>carta(c,i&&!(scoperte&&!out[i]))).join(''):''}</div></div>`;
+  $('avv').innerHTML=posto(1)+posto(2)+posto(3);
+  $('io').innerHTML=posto(0);
+  $('tavolo').innerHTML=tav.map(c=>carta(c)).join('');
+  $('piatto').textContent='🪙 Piatto: '+(fine?0:somma(tot));
+  const mio=!fine&&!scoperte&&turno===0,d=mio?dovuto(0):0;
+  $('fold').disabled=$('call').disabled=!mio;
+  $('raise').disabled=!mio||quanto(0)<=0;
+  $('call').textContent=d>0?'Vedi '+Math.min(d,stack[0]):'Passa';
+  $('raise').textContent='Rilancia '+(mio&&quanto(0)>0?quanto(0):buio*2);
+  $('nuova').disabled=!fine;
+  $('allin').disabled=!mio||!stack[0];
+  aiuto();
+}
+function aiuto(){
+  const box=$('info'),m=mani&&mani[0];
+  box.hidden=!m||out[0];if(box.hidden)return;
+  const ora=tav.length?migliore([...m,...tav])[0]:(m[0].v===m[1].v||!m[0].v||!m[1].v?1:0);
+  box.textContent='Il tuo punto: '+NOMI[ora];
+}
+const somma=a=>a.reduce((x,y)=>x+y,0);
+const dovuto=p=>Math.max(...bet)-bet[p];
+const quanto=p=>rilanci<3?Math.min(buio*2,stack[p]-dovuto(p)):0;
+function punta(p,x){x=Math.min(x,stack[p]);stack[p]-=x;bet[p]+=x;tot[p]+=x}
+function dopo(p){do p=(p+1)%4;while(out[p]);return p}
+function nuova(){
+  audio();
+  if(stack[0]<=0||stack.filter(x=>x>0).length<2){stack=[1000,1000,1000,1000];nmano=0}
+  mazzo=[];
+  for(let d=0;d<2;d++)for(const s of '♠♥♦♣')for(let v=2;v<=14;v++)mazzo.push({v,s});
+  if(jolly)mazzo.push({v:0,s:''},{v:0,s:''});
+  for(let i=mazzo.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mazzo[i],mazzo[j]]=[mazzo[j],mazzo[i]]}
+  out=N.map(i=>stack[i]<=0);mani=N.map(i=>out[i]?null:mazzo.splice(0,2));
+  tav=[];bet=[0,0,0,0];tot=[0,0,0,0];mosso=[];rilanci=0;fine=false;scoperte=false;
+  dealer=dopo(dealer);
+  const sb=out.filter(x=>!x).length===2?dealer:dopo(dealer),bb=dopo(sb);
+  siedi();umore=[];allin0=false;cat0=-1;buio=Math.min(320,20*2**Math.floor(nmano++/5));
+  punta(sb,buio/2);punta(bb,buio);turno=bb;
+  parla=['','','',''];$('msg').textContent='Carte distribuite! Bui '+buio/2+' e '+buio+'.';suona('carta');
+  prosegui();
+}
+function prosegui(){
+  const att=N.filter(i=>!out[i]&&stack[i]>0),max=Math.max(...bet);
+  if(att.every(i=>bet[i]===max&&(mosso[i]||att.length<2)))return strada();
+  do turno=dopo(turno);while(!stack[turno]||(mosso[turno]&&bet[turno]===max));
+  disegna();
+  if(turno)setTimeout(robo,900);
+}
+function strada(){
+  if(tav.length===5)return showdown();
+  tav.push(...mazzo.splice(0,tav.length?1:3));suona('carta');
+  bet=[0,0,0,0];mosso=[];rilanci=0;turno=dealer;
+  if(N.filter(i=>!out[i]&&stack[i]>0).length<2){scoperte=true;disegna();setTimeout(strada,1100)}else prosegui();
+}
+function agisci(p,a){
+  if(fine||scoperte||turno!==p)return;
+  const d=dovuto(p);let t;
+  if(a==='fold'){out[p]=true;suona('lascia');t=' lascia.'}
+  else{
+    const r=a==='raise'?Math.max(0,quanto(p)):a==='allin'?Math.max(0,stack[p]-d):0;
+    if(a==='allin'){allin0=true;reagisci()}
+    punta(p,d+r);
+    if(r){mosso=[];rilanci++}
+    mosso[p]=true;if(d||r)suona('fiche');
+    t=a==='allin'?' va ALL IN!':r?' rilancia di '+r+'.':d?' vede.':' passa.';
+  }
+  $('msg').textContent=G[p]+':'+t;
+  if(p)parla[p]=VERSI[p][a]||'';
+  const vivi=N.filter(i=>!out[i]);
+  if(vivi.length===1){stack[vivi[0]]+=somma(tot);return chiudi(G[vivi[0]]+': vince il piatto!',vivi)}
+  prosegui();
+}
+function robo(){
+  const p=turno;if(fine||!p)return;
+  let f=forza(p)+(Math.random()-.5)*(tipo[p]===3?.6:.3)+carattere[p];
+  agisci(p,f>.74&&quanto(p)>0?'raise':dovuto(p)>0&&f<(dovuto(p)>buio*6?.6:.35)?'fold':'call');
+}
+function showdown(){
+  scoperte=true;
+  const vivi=N.filter(i=>!out[i]),pt=N.map(i=>out[i]?null:migliore([...mani[i],...tav]));
+  cat0=pt[0]?pt[0][0]:-1;
+  const vinc=new Set();let prima=0,testo='';
+  const livelli=[...new Set(vivi.map(i=>tot[i]))].sort((a,b)=>a-b);
+  livelli.forEach((L,k)=>{
+    const ultimo=k===livelli.length-1;
+    const piatto=somma(tot.map(x=>Math.max(0,(ultimo?x:Math.min(x,L))-prima)));
+    const el=vivi.filter(i=>tot[i]>=L);
+    const top=el.reduce((a,b)=>confronta(pt[b],pt[a])>0?b:a);
+    const w=el.filter(i=>!confronta(pt[i],pt[top]));
+    w.forEach((i,j)=>stack[i]+=Math.floor(piatto/w.length)+(j<piatto%w.length?1:0));
+    if(!k){w.forEach(i=>vinc.add(i));testo=w.map(i=>G[i]).join(' e ')+': '+NOMI[pt[top][0]]+'!'}
+    prima=L;
+  });
+  chiudi(testo,[...vinc]);
+}
+function chiudi(t,vinc){
+  fine=true;if(ac)pausa=ac.currentTime+3;suona(vinc.includes(0)?'vinci':'perdi');
+  vinc.forEach(i=>{if(i)parla[i]=VERSI[i].win});
+  const m=document.querySelector('main');m.classList.remove('scossa');
+  if(vinc.includes(0))festa();else{void m.offsetWidth;m.classList.add('scossa')}
+  if(vinc.includes(0))t+=' 🎉';
+  if(stack[0]<=0)t+=' Fiches finite: si ricomincia.';
+  $('msg').textContent=t;premi(vinc.includes(0));disegna();
+}
+$('fold').onclick=()=>agisci(0,'fold');
+$('call').onclick=()=>agisci(0,'call');
+$('raise').onclick=()=>agisci(0,'raise');
+$('nuova').onclick=nuova;
+$('allin').onclick=()=>agisci(0,'allin');
+$('jol').onclick=()=>{jolly=!jolly;$('jol').textContent='🃏 Jolly: '+(jolly?'sì':'no')+' (dalla prossima mano)'};
+siedi();bacheca();
+$('mus').onclick=()=>{audio();musica=!musica;$('mus').textContent='🎵 Musica: '+(musica?'sì':'no')};
+$('suo').onclick=()=>{audio();suoni=!suoni;$('suo').textContent='🔊 Suoni: '+(suoni?'sì':'no')};
+$('msg').textContent='Premi "Nuova mano" per iniziare.';
+disegna();
+</script>
+</body>
+</html>
